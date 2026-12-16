@@ -1,35 +1,69 @@
-import Logo from "./Logo.jsx"
-
-// Sidans skellet: två halvor brevid varandra.
+import { useEffect, useState } from 'react'
+import Logo from './Logo.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
+import LoginForm from './LoginForm.jsx'
+ 
+// Väljer starttema när sidan laddas.
+// ?theme=dark eller ?theme=light i adressen vinner (praktiskt när man testar),
+// annars används datorns inställning för ljust/mörkt läge.
+function getInitialTheme() {
+  const fromUrl = new URLSearchParams(window.location.search).get('theme')
+  const theme =
+    fromUrl === 'dark' || fromUrl === 'light'
+      ? fromUrl
+      : window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light'
+  // Sätts direkt så att sidan inte hinner blinka till i fel tema
+  document.documentElement.dataset.theme = theme
+  return theme
+}
+ 
+// Sidans skelett: två halvor bredvid varandra.
 // Vänster = varumärket (ritningen läggs in här senare).
-// Höger = inloggningen (formuläret byggs i kommande steg).
+// Höger = inloggningen.
 export default function App() {
+  // Aktuellt tema: 'light' eller 'dark'.
+  // Vi skickar funktionen (utan parenteser) så att React bara kör den första gången.
+  const [theme, setTheme] = useState(getInitialTheme)
+ 
+  // Varje gång theme ändras sätts data-theme på <html>.
+  // I App.css byter [data-theme='dark'] då ut alla färgvariabler på en gång.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+ 
+  // Växlar till det andra temat
+  function toggleTheme() {
+    setTheme(theme === 'dark' ? 'light' : 'dark')
+  }
+ 
   return (
-    <div>
-      {/* Vänster halve: logga och text om tjänsten */}
+    <div className="layout">
+      {/* Vänster halva: logga och text om tjänsten */}
       <aside className="brand-panel">
         <Logo />
         <div className="brand-text">
-          <p className="eyebrow eyebrow--light">ISEC / Digital Service</p>
+          <p className="eyebrow eyebrow--light">ISEC / Digital Services</p>
           <h2 className="brand-title">ISEC Login.</h2>
           <p className="brand-lead">Din gemensamma inloggning till ISEC:s digitala tjänster.</p>
           <p className="secure-badge">
-            {/* Den gröna pricken pulserar lugnt, se @keyframe pulse i App.css */}
-            <span className="secure-dot" arial-hidden="true"/>
+            {/* Den gröna pricken pulserar lugnt, se @keyframes pulse i App.css */}
+            <span className="secure-dot" aria-hidden="true" />
             Säker identifiering
           </p>
         </div>
       </aside>
-
-      {/* Höger halva: tills visare bara rubriken, formuläret kommer senare */}
+ 
+      {/* Höger halva: temaknappen och formuläret */}
       <main className="form-panel">
-        <div className="login-form">
-          <p className="eyebrow">Välkommen</p>
-          <h1 className="form-title">Logga in</h1>
-          <p className="form-lead">Här kommer formuläret att byggas.</p>
-        </div>
-        <footer className="form-footer">ISEC System · Gemensam inloggning</footer>
+        {/* theme och onToggle är props: App bestämmer, knappen visar och säger till */}
+        <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        {/* Själva inloggningsformuläret i ritningsstil */}
+        <LoginForm />
+        <footer className="form-footer">ISEC Systems · Gemensam inloggning</footer>
       </main>
     </div>
   )
 }
+ 

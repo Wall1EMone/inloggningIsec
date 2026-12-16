@@ -259,4 +259,254 @@
       transition-duration: 0.01ms !important;
       transition-delay: 0s !important;
     }
-  }  
+  }
+
+  /* ==========================================================
+   Temaknappen uppe till höger
+   ========================================================== */
+.theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  /* grid + place-items centrerar ikonen mitt i cirkeln */
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--btn-outline-bg);
+  /* currentColor i ikonen tar den här färgen, så ikonen byter färg med temat */
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+/* Knappen vrider sig lite när musen är över den */
+.theme-toggle:hover {
+  transform: rotate(-15deg);
+}
+/* Tydlig ram när man tabbar till knappen med tangentbordet */
+.theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+/* Mjuk övergång när färgerna byts mellan ljust och mörkt */
+body,
+.brand-panel {
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* ==========================================================
+   Fält, hjälptext och länkknapp
+   ========================================================== */
+   .field-label {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  /* Fältets låda: input ligger inuti, så vi kan lägga fler saker bredvid senare */
+  .field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field-bg);
+    transition: border-color 0.2s ease;
+  }
+  /* :focus-within = när något inuti lådan har fokus */
+  .field:focus-within {
+    border-color: var(--lime);
+  }
+  .field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    /* font: inherit gör att fältet får sidans typsnitt i stället för webbläsarens */
+    font: inherit;
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    outline: none;
+  }
+  .field input::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+  }
+  .help {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+   
+  /* Länkknappen för Microsoft-inloggning: ser ut som en länk men är en knapp */
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .link-btn:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+   
+  /* ==========================================================
+     Formuläret i ritningsstil
+     ========================================================== */
+  /* Rutnätet: två linjära gradienter som bara är 1px linje, upprepade var 24:e pixel */
+  .v-blueprint {
+    position: relative;
+    padding: 36px 32px 24px;
+    max-width: 440px;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+    background-color: var(--page-bg);
+  }
+  /* Ett tunt lager ovanpå rutnätet som gör det svagare bakom texten */
+  .v-blueprint::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: var(--page-bg);
+    opacity: 0.7;
+  }
+  /* Allt innehåll läggs ovanför det tunna lagret */
+  .v-blueprint > * {
+    position: relative;
+    z-index: 1;
+  }
+   
+  /* Hörnmarkeringarna: en låda där bara två kanter syns */
+  .bpf-corner {
+    position: absolute !important;
+    width: 18px;
+    height: 18px;
+    border: 0 solid var(--sage);
+    transition: width 0.4s, height 0.4s, border-color 0.4s;
+  }
+  .bpf-corner.tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+  .bpf-corner.tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+  .bpf-corner.bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+  .bpf-corner.br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+   
+  /* Raden med stegnummer och etikett */
+  .bpf-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .bpf-row .field-label {
+    margin: 0;
+  }
+  /* Alla rader utom den första får luft ovanför */
+  .bpf-row:not(:first-of-type) {
+    margin-top: 22px;
+  }
+  /* Den lilla rutan med siffran 1 eller 2 */
+  .bpf-num {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--sage);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sage);
+  }
+  [data-theme='dark'] .bpf-num {
+    border-color: var(--lime-soft);
+    color: var(--lime-soft);
+  }
+   
+  /* Ramen som ritas upp runt fältet */
+  .bpf-field {
+    position: relative;
+  }
+  .bpf-outline {
+    position: absolute;
+    inset: -5px;
+    width: calc(100% + 10px);
+    height: calc(100% + 10px);
+    z-index: 2;
+    pointer-events: none;
+    overflow: visible;
+  }
+  /* stroke-dasharray 100 = ett streck lika långt som hela ramen.
+     stroke-dashoffset 100 = strecket är förskjutet helt ur bild, ramen syns inte.
+     Vid fokus går offset till 0 och ramen "ritas" runt fältet. */
+  .bpf-outline rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    fill: none;
+    stroke: var(--lime);
+    stroke-width: 2;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset 0.8s ease;
+  }
+  .bpf-field:focus-within .bpf-outline rect {
+    stroke-dashoffset: 0;
+  }
+   
+  /* ==========================================================
+     Knappen som ett modulblock
+     ========================================================== */
+  /* Yttre knappen är blockets sida: 60px hög, men ovansidan är bara 52px.
+     De 8px som blir över syns som en tjock underkant. */
+  .block-btn {
+    height: 60px;
+    padding: 0 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--card-side);
+    cursor: pointer;
+    font: inherit;
+  }
+  .block-top {
+    display: grid;
+    place-items: center;
+    height: 52px;
+    border-radius: 10px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    font-size: 16px;
+    font-weight: 600;
+    transform: translateY(0);
+    transition: transform 0.15s ease, background-color 0.3s;
+  }
+  /* Muspekaren över: blocket lyfts lite */
+  .block-btn:hover .block-top {
+    transform: translateY(-2px);
+  }
+  /* Nedtryckt: ovansidan trycks ner mot underkanten */
+  .block-btn:active .block-top {
+    transform: translateY(6px);
+  }
+  .block-btn:focus-visible,
+  .link-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+   

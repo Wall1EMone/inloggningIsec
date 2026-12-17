@@ -3,6 +3,10 @@ import Logo from './Logo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import LoginForm from './LoginForm.jsx'
 import PlatformBlueprint from './PlatformBlueprint.jsx'
+import Julsida from './Julsida.jsx'
+ 
+// Hur länge man ser blocken klicka på plats innan julgranen visas (millisekunder)
+const TREE_DELAY = 3000
  
 // Väljer starttema när sidan laddas.
 // ?theme=dark eller ?theme=light i adressen vinner (praktiskt när man testar),
@@ -34,6 +38,19 @@ export default function App() {
     () => new URLSearchParams(window.location.search).get('fas') || 'idle'
   )
  
+  // Om sidan efter inloggning (julgranen) ska visas
+  const [showTree, setShowTree] = useState(false)
+ 
+  // När fasen blir 'done' väntar vi TREE_DELAY och visar sedan julgranen.
+  // Väntan gör att man hinner se blocken klicka på plats och "Välkommen in".
+  // Funktionen som returneras körs om fasen ändras innan tiden gått ut,
+  // då avbryts timern så att granen inte dyker upp av misstag.
+  useEffect(() => {
+    if (phase !== 'done') return
+    const timer = setTimeout(() => setShowTree(true), TREE_DELAY)
+    return () => clearTimeout(timer)
+  }, [phase])
+ 
   // Varje gång theme ändras sätts data-theme på <html>.
   // I App.css byter [data-theme='dark'] då ut alla färgvariabler på en gång.
   useEffect(() => {
@@ -43,6 +60,17 @@ export default function App() {
   // Växlar till det andra temat
   function toggleTheme() {
     setTheme(theme === 'dark' ? 'light' : 'dark')
+  }
+ 
+  // Loggar ut: göm granen och börja om från vilofasen
+  function logout() {
+    setShowTree(false)
+    setPhase('idle')
+  }
+ 
+  // Inloggad: visa bara julsidan. Formuläret försvinner och börjar om tomt vid utloggning.
+  if (showTree) {
+    return <Julsida onLogout={logout} />
   }
  
   return (

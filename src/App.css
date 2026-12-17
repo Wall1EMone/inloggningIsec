@@ -1018,3 +1018,71 @@ body,
     }
   }
    
+/* ==========================================================
+   Sidan efter inloggning: julgranen
+   ========================================================== */
+   .julsida {
+    position: relative;
+    min-height: 100%;
+    overflow: hidden;
+    /* Mörk ISEC-bakgrund med ett svagt grönt sken i mitten */
+    background: radial-gradient(ellipse at 50% 45%, #13302f 0%, #0a181b 55%, #050d0f 100%);
+    color: #fff;
+  }
+  /* Canvasen täcker hela sidan */
+  .julgran {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .julsida-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 40px;
+    text-align: center;
+  }
+  .julsida-title {
+    margin: 0 0 8px;
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .julsida-lead {
+    margin: 0 0 20px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .julsida-logout {
+    height: 42px;
+    padding: 0 20px;
+    border: 1px solid rgba(194, 227, 119, 0.5);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--lime-soft);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .julsida-logout:hover {
+    background: rgba(194, 227, 119, 0.1);
+  }
+   
+  /* Julsidan tonas in mjukt i stället för att hoppa fram */
+  .julsida {
+    animation: julsida-in 1.2s ease both;
+  }
+  @keyframes julsida-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .julsida-logout:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+   

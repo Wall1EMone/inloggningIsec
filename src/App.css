@@ -509,4 +509,80 @@ body,
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
-   
+
+
+/* ==========================================================
+   Personnummerfältet: mall med stjärnor, räknare och öga
+   ========================================================== */
+/* Fältet och mallen måste ha exakt samma typsnitt och avstånd,
+   annars hamnar stjärnorna inte över rätt tecken.
+   Monospace = alla tecken är lika breda. */
+   .pnr-input,
+   .pnr-mask {
+     font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important;
+     font-size: 16px !important;
+     letter-spacing: 0.12em !important;
+   }
+   /* Texten i själva fältet syns inte, bara markören (caret) */
+   .pnr-input {
+     position: relative;
+     z-index: 1;
+     color: transparent !important;
+     caret-color: var(--text);
+   }
+   /* Mallen ligger exakt där fältets text börjar (16px = fältets padding) */
+   .pnr-mask {
+     position: absolute;
+     left: 16px;
+     top: 50%;
+     transform: translateY(-50%);
+     /* Klick går igenom mallen till fältet under */
+     pointer-events: none;
+     color: var(--text);
+     white-space: pre;
+   }
+   /* Tecken som inte är skrivna än är svaga, skrivna är tydliga */
+   .pnr-mask span {
+     opacity: 0.35;
+   }
+   .pnr-mask .is-typed {
+     opacity: 1;
+   }
+   /* Räknaren, t.ex. 7/12 */
+   .pnr-count {
+     position: relative;
+     z-index: 2;
+     margin-right: 4px;
+     font-size: 13px;
+     /* tabular-nums: alla siffror lika breda, så räknaren hoppar inte i sidled */
+     font-variant-numeric: tabular-nums;
+     color: var(--text);
+     opacity: 0.6;
+   }
+   .pnr-count.is-valid {
+     color: var(--lime);
+     opacity: 1;
+   }
+   /* Ögat för visa/dölj */
+   .eye-btn {
+     position: relative;
+     z-index: 2;
+     display: grid;
+     place-items: center;
+     width: 44px;
+     height: 44px;
+     margin-right: 4px;
+     border: 0;
+     border-radius: 8px;
+     background: transparent;
+     color: var(--muted);
+     cursor: pointer;
+   }
+   .eye-btn:hover {
+     color: var(--text);
+   }
+   .eye-btn:focus-visible {
+     outline: none;
+     box-shadow: 0 0 0 3px var(--focus-ring);
+   }
+    

@@ -1085,4 +1085,134 @@ body,
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
+
+/* ==========================================================
+   Steg 9: blocken laddas upp, exploderar och julsidan växer fram
+   ========================================================== */
+ 
+/* ---------- Uppladdning (klassen is-charge) ---------- */
+/* Ett vitt och lime sken i mitten av ritningen som växer medan blocken laddas */
+.blueprint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(247, 249, 246, 0.85) 0%,
+    rgba(194, 227, 119, 0.45) 28%,
+    rgba(122, 193, 65, 0) 65%
+  );
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 1.2s ease-in, transform 1.2s ease-in;
+  pointer-events: none;
+}
+.blueprint.is-charge::after {
+  opacity: 1;
+  transform: scale(1);
+}
+ 
+/* Blocken blir ljusare och ljusare tills de lyser vitt.
+   .blueprint.is-charge väger tyngre än .is-done, så den här animationen vinner. */
+.blueprint.is-charge .bp-card {
+  animation: charge 1.2s ease-in forwards;
+}
+@keyframes charge {
+  0% {
+    border-color: var(--lime);
+  }
+  60% {
+    background: var(--lime-soft);
+    color: #0d2024;
+  }
+  100% {
+    background: #ffffff;
+    color: #0d2024;
+    border-color: #ffffff;
+    box-shadow: 0 0 24px 6px rgba(194, 227, 119, 0.9), 0 0 60px 20px rgba(122, 193, 65, 0.5);
+  }
+}
+ 
+/* Blocken darrar lite, som om de är fulla av energi */
+.blueprint.is-charge .bp-bob {
+  animation: jitter 0.09s linear infinite;
+}
+@keyframes jitter {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(1.5px, -1px, 1px); }
+  50% { transform: translate3d(-1px, 1.5px, 0); }
+  75% { transform: translate3d(-1.5px, -1px, 1px); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+ 
+/* Plattan under blocken glöder starkt */
+.blueprint.is-charge .bp-base {
+  background: rgba(194, 227, 119, 0.5);
+  box-shadow: 0 0 120px 30px rgba(194, 227, 119, 0.7);
+  transition: background-color 1s ease-in, box-shadow 1s ease-in;
+}
+ 
+/* ---------- Explosionen (klassen is-boom) ---------- */
+/* Blocken flyger isär åt varsitt håll, 4 gånger längre än där de började */
+.blueprint.is-boom .bp-move {
+  transform: translate3d(calc(var(--dx) * 5), calc(var(--dy) * 5), 320px) rotateZ(calc(var(--rz) * 6));
+  opacity: 0;
+  transition: transform 0.6s cubic-bezier(0.1, 0.8, 0.3, 1), opacity 0.6s ease-in;
+  transition-delay: 0s;
+}
+.blueprint.is-boom .bp-base,
+.blueprint.is-boom .bp-shadow,
+.blueprint.is-boom::after {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+ 
+/* Hela inloggningssidan skakar till när det smäller */
+.layout.is-shaking {
+  animation: shake 0.45s ease-out;
+}
+@keyframes shake {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 5px); }
+  30% { transform: translate(7px, -6px); }
+  45% { transform: translate(-5px, -3px); }
+  60% { transform: translate(4px, 4px); }
+  80% { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+ 
+/* Canvasen med blixt, gnistor och tryckvåg ligger överst */
+.explosion {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+}
+ 
+/* ---------- Julsidan växer fram bakom vågen ---------- */
+/* Julsidan ligger ovanpå inloggningen och täcker hela skärmen */
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+/* Under explosionen syns bara en cirkel av julsidan.
+   Cirkelns radie är --wave, som Explosion.jsx uppdaterar varje bild,
+   så kanten följer tryckvågen exakt. */
+.reveal.is-revealing {
+  clip-path: circle(var(--wave, 0px) at var(--x) var(--y));
+}
+/* Julsidan fyller ytan och behöver inte tona in längre, vågen visar den */
+.reveal .julsida {
+  height: 100%;
+  animation: none;
+}
+ 
    

@@ -4,9 +4,12 @@ import { onlyDigits } from './pnr.js'
 // Personnummerfältet: stjärnmall, räknare och visa/dölj-knapp.
 // Fältet sparar inget själv. LoginForm äger värdet och skickar ner det som props
 // (digits, visible) tillsammans med funktioner för att ändra dem (onDigits, onToggleVisible).
-export default function PnrField({ digits, onDigits, visible, onToggleVisible }) {
+// error = felmeddelande eller tom text, valid = numret är rätt, disabled = låst under inloggning.
+export default function PnrField({ digits, onDigits, visible, onToggleVisible, error, valid, disabled }) {
+  // Klasserna byggs ihop: röd kant vid fel, grön kant när numret är giltigt
+  const className = 'field' + (error ? ' field--error' : '') + (valid ? ' field--valid' : '')
   return (
-    <div className="field">
+    <div className={className}>
       {/* Mallen med stjärnor ligger ovanpå fältet */}
       <PnrMask value={digits} visible={visible} />
       <input
@@ -20,8 +23,12 @@ export default function PnrField({ digits, onDigits, visible, onToggleVisible })
         value={pnrFormat(digits)}
         // Vid varje knapptryck: plocka ut siffrorna och skicka upp dem till LoginForm
         onChange={(e) => onDigits(onlyDigits(e.target.value))}
+        disabled={disabled}
+        // Talar om för skärmläsare att fältet har ett fel
+        aria-invalid={error ? 'true' : 'false'}
       />
-      <PnrCount value={digits} />
+      {/* Räknaren blir grön när numret är giltigt */}
+      <PnrCount value={digits} valid={valid} />
       {/* Ögat: visar eller döljer siffrorna */}
       <button
         type="button"

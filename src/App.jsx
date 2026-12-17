@@ -26,6 +26,12 @@ export default function App() {
   // Aktuellt tema: 'light' eller 'dark'.
   // Vi skickar funktionen (utan parenteser) så att React bara kör den första gången.
   const [theme, setTheme] = useState(getInitialTheme)
+  // Inloggningens fas: 'idle', 'focus', 'loading' eller 'done'.
+  // Den bor i App eftersom även vänsterpanelen ska reagera på den i ett senare steg.
+  // (?fas=done i adressen visar slutläget direkt, praktiskt när man testar.)
+  const [phase, setPhase] = useState(
+    () => new URLSearchParams(window.location.search).get('fas') || 'idle'
+  )
  
   // Varje gång theme ändras sätts data-theme på <html>.
   // I App.css byter [data-theme='dark'] då ut alla färgvariabler på en gång.
@@ -60,7 +66,7 @@ export default function App() {
         {/* theme och onToggle är props: App bestämmer, knappen visar och säger till */}
         <ThemeToggle theme={theme} onToggle={toggleTheme} />
         {/* Själva inloggningsformuläret i ritningsstil */}
-        <LoginForm />
+        <LoginForm phase={phase} onPhaseChange={setPhase} />
         <footer className="form-footer">ISEC Systems · Gemensam inloggning</footer>
       </main>
     </div>

@@ -1,25 +1,81 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import MsLogo from './MsLogo.jsx'
 import PnrField from './PnrField.jsx'
+import { pnrValid } from './pnr.js'
+ 
+// Hur länge den fejkade inloggningen tar (millisekunder)
+const FAKE_DELAY = 2000
  
 // Inloggningen i "ritningsstil": formuläret ser ut som en del av en ritning.
-// Rutnät i bakgrunden, hörnmarkeringar, numrerade steg och en knapp som ser ut
-// som ett modulblock.
-export default function LoginForm() {
+// phase kommer från App: 'idle' (vilar), 'focus' (formuläret har fokus),
+// 'loading' (BankID "öppnas") eller 'done' (inloggad).
+// onPhaseChange är funktionen som byter fas i App.
+export default function LoginForm({ phase, onPhaseChange }) {
   // Personnumret, bara siffrorna (t.ex. '198112189876')
   const [digits, setDigits] = useState('')
   // Om siffrorna ska synas i klartext i stället för stjärnor
   const [visible, setVisible] = useState(false)
+  // Felmeddelande under fältet, tom text = inget fel
+  const [error, setError] = useState('')
+  // En referens till själva <form>-elementet, behövs i handleBlur
+  const formRef = useRef(null)
  
-  // Stoppar webbläsaren från att ladda om sidan när formuläret skickas.
-  // Den riktiga inloggningen kopplas in i ett senare steg.
-  function handleSubmit(event) {
-    event.preventDefault()
+  // Under inloggningen och efteråt går formuläret inte att ändra
+  const busy = phase === 'loading' || phase === 'done'
+  // Räknas om vid varje omritning: rätt längd, riktigt datum och rätt kontrollsiffra
+  const valid = pnrValid(digits)
+ 
+  // Något i formuläret fick fokus (fältet, knappen ...): byt till 'focus'
+  function handleFocus() {
+    if (!busy) onPhaseChange('focus')
   }
  
+  // Fokus lämnade något i formuläret. relatedTarget är det som får fokus i stället.
+  // Ligger det utanför formuläret har vi lämnat helt, då tillbaka till 'idle'.
+  function handleBlur(event) {
+    if (busy) return
+    if (!formRef.current.contains(event.relatedTarget)) onPhaseChange('idle')
+  }
+ 
+  // Fejkad inloggning: först 'loading', och efter FAKE_DELAY 'done'
+  function fakeLogin() {
+    onPhaseChange('loading')
+    setTimeout(() => onPhaseChange('done'), FAKE_DELAY)
+  }
+ 
+  // Körs när man trycker på knappen eller Enter i fältet
+  function handleSubmit(event) {
+    event.preventDefault()
+    if (busy) return
+    if (!valid) {
+      setError('Numret stämmer inte. Kontrollera siffrorna.')
+      return
+    }
+    setError('')
+    fakeLogin()
+  }
+ 
+  // Ny siffra skriven: spara den och ta bort ett gammalt felmeddelande
+  function handleDigits(d) {
+    setDigits(d)
+    setError('')
+  }
+ 
+  // Texten på blockknappen beror på fasen
+  const buttonLabel =
+    phase === 'loading' ? 'Monterar…' : phase === 'done' ? '✓ Ansluten' : 'Fortsätt med BankID'
+ 
   return (
-    // noValidate: vi gör egen kontroll av numret senare, inte webbläsarens bubblor
-    <form className="login-form v-blueprint" onSubmit={handleSubmit} noValidate>
+    // Klassen is-focus, is-loading osv. styr hörnen och rutnätet i CSS.
+    // onFocus/onBlur på formuläret fångar fokus från alla fält och knappar inuti.
+    <form
+      ref={formRef}
+      className={'login-form v-blueprint is-' + phase}
+      onSubmit={handleSubmit}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      noValidate
+    >
       {/* Fyra hörnmarkeringar runt formuläret, som på en ritning */}
       <span className="bpf-corner tl" />
       <span className="bpf-corner tr" />
@@ -33,38 +89,40 @@ export default function LoginForm() {
       {/* Steg 1: personnumret */}
       <div className="bpf-row">
         <span className="bpf-num">1</span>
-        {/* htmlFor kopplar etiketten till fältet med id="pnr", klick på texten ger fokus */}
         <label className="field-label" htmlFor="pnr">Personnummer</label>
       </div>
       <div className="bpf-field">
-        {/* Ramen som ritas upp runt fältet när det får fokus.
-            pathLength="100" gör att ramens längd räknas som 100, oavsett storlek,
-            så CSS kan "rita" den med stroke-dashoffset från 100 till 0. */}
+        {/* Ramen som ritas upp runt fältet när det får fokus */}
         <svg className="bpf-outline" aria-hidden="true">
           <rect rx="12" pathLength="100" />
         </svg>
-        {/* Personnummerfältet. Värdet bor här i LoginForm, fältet visar det. */}
         <PnrField
           digits={digits}
-          onDigits={setDigits}
+          onDigits={handleDigits}
           visible={visible}
           onToggleVisible={() => setVisible(!visible)}
+          error={error}
+          valid={valid}
+          disabled={busy}
         />
       </div>
-      <p className="help">10 eller 12 siffror.</p>
+      {/* Hjälptext, eller felet i rött. role="alert" gör att skärmläsare läser upp felet direkt. */}
+      <p className={'help' + (error ? ' help--error' : '')} role={error ? 'alert' : undefined}>
+        {error || '10 eller 12 siffror.'}
+      </p>
  
-      {/* Steg 2: legitimera. Knappen är ett modulblock med tjock underkant. */}
+      {/* Steg 2: legitimera */}
       <div className="bpf-row">
         <span className="bpf-num">2</span>
         <span className="field-label">Legitimera</span>
       </div>
-      {/* Yttre knappen är blockets mörka underkant, inre span är ovansidan som trycks ner */}
-      <button type="submit" className="block-btn">
-        <span className="block-top">Fortsätt med BankID</span>
+      {/* aria-live: skärmläsare läser upp när texten byts till Monterar… och Ansluten */}
+      <button type="submit" className={'block-btn is-' + phase} disabled={busy} aria-live="polite">
+        <span className="block-top">{buttonLabel}</span>
       </button>
  
-      {/* Microsoft-inloggning för anställda. type="button" så den inte skickar formuläret. */}
-      <button type="button" className="link-btn">
+      {/* Microsoft-inloggning för anställda: hoppar över numret och loggar in direkt */}
+      <button type="button" className="link-btn" onClick={() => !busy && fakeLogin()} disabled={busy}>
         <MsLogo /> Anställd? Microsoft-inloggning
       </button>
     </form>

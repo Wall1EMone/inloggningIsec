@@ -585,4 +585,84 @@ body,
      outline: none;
      box-shadow: 0 0 0 3px var(--focus-ring);
    }
-    
+
+/* ==========================================================
+   Steg 6: fel, giltigt nummer och inloggningens faser
+   ========================================================== */
+/* Röd kant och röd text när numret inte stämmer */
+.field--error {
+  border-color: #c0392b;
+}
+.help--error {
+  color: #c0392b;
+}
+[data-theme='dark'] .help--error {
+  color: #ff8a7a;
+}
+/* Grön kant när numret är giltigt */
+.field--valid {
+  border-color: var(--lime);
+}
+/* Låst fält under inloggningen */
+.field input:disabled {
+  cursor: default;
+}
+
+/* Rutnätet i formuläret blir tydligare när formuläret har fokus */
+.v-blueprint::before {
+  transition: opacity 0.5s;
+}
+.v-blueprint.is-focus::before {
+  opacity: 0.45;
+}
+/* Hörnen växer och blir lime så länge formuläret används */
+.is-focus .bpf-corner,
+.is-loading .bpf-corner,
+.is-done .bpf-corner {
+  width: 34px;
+  height: 34px;
+  border-color: var(--lime);
+}
+
+/* Lyft och nedtryck bara när knappen går att använda */
+.block-btn:disabled {
+  cursor: default;
+}
+.block-btn:disabled:hover .block-top {
+  transform: none;
+}
+/* Under inloggningen: blocket står nedtryckt och pulserar svagt */
+.block-btn.is-loading .block-top {
+  transform: translateY(6px);
+  animation: dim 1s ease infinite;
+}
+@keyframes dim {
+  50% {
+    opacity: 0.7;
+  }
+}
+/* Inloggad: blocket blir lime och "klickar på plats" med en liten studs.
+   cubic-bezier med ett värde över 1 gör att rörelsen går förbi målet och tillbaka. */
+.block-btn.is-done .block-top {
+  background: var(--lime);
+  color: #0d2024;
+  transform: translateY(8px);
+  animation: click-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes click-in {
+  0% {
+    transform: translateY(6px);
+  }
+  40% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(8px);
+  }
+}
+/* Microsoft-länken grå när den inte går att klicka */
+.link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  text-decoration: none;
+}

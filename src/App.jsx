@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Logo from './Logo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import LoginForm from './LoginForm.jsx'
+import PlatformBlueprint from './PlatformBlueprint.jsx'
  
 // Väljer starttema när sidan laddas.
 // ?theme=dark eller ?theme=light i adressen vinner (praktiskt när man testar),
@@ -20,14 +21,14 @@ function getInitialTheme() {
 }
  
 // Sidans skelett: två halvor bredvid varandra.
-// Vänster = varumärket (ritningen läggs in här senare).
+// Vänster = varumärket och ritningen med modulblocken.
 // Höger = inloggningen.
 export default function App() {
   // Aktuellt tema: 'light' eller 'dark'.
   // Vi skickar funktionen (utan parenteser) så att React bara kör den första gången.
   const [theme, setTheme] = useState(getInitialTheme)
   // Inloggningens fas: 'idle', 'focus', 'loading' eller 'done'.
-  // Den bor i App eftersom även vänsterpanelen ska reagera på den i ett senare steg.
+  // Den bor i App eftersom både formuläret och ritningen till vänster använder den.
   // (?fas=done i adressen visar slutläget direkt, praktiskt när man testar.)
   const [phase, setPhase] = useState(
     () => new URLSearchParams(window.location.search).get('fas') || 'idle'
@@ -46,9 +47,11 @@ export default function App() {
  
   return (
     <div className="layout">
-      {/* Vänster halva: logga och text om tjänsten */}
+      {/* Vänster halva: logga, ritningen och text om tjänsten */}
       <aside className="brand-panel">
         <Logo />
+        {/* Samma phase som formuläret får, så båda sidor reagerar samtidigt */}
+        <PlatformBlueprint phase={phase} />
         <div className="brand-text">
           <p className="eyebrow eyebrow--light">ISEC / Digital Services</p>
           <h2 className="brand-title">ISEC Login.</h2>

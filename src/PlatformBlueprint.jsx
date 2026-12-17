@@ -52,9 +52,10 @@ const MODULES = [
    
   // Ritningen till vänster. phase kommer från App, samma fas som formuläret använder.
   // aria-hidden: allt här är dekoration, skärmläsare hoppar över det.
-  export default function PlatformBlueprint({ phase }) {
+  // effect = 'charge' (blocken laddas upp och lyser), 'boom' (de exploderar) eller tomt.
+  export default function PlatformBlueprint({ phase, effect = '' }) {
     return (
-      <div className={'blueprint is-' + phase} aria-hidden="true">
+      <div className={'blueprint is-' + phase + (effect ? ' is-' + effect : '')} aria-hidden="true">
         {/* Bakgrundsrutnätet: ett svagt och ett tänt lager som tonas in vid fokus */}
         <div className="bp-grid" />
         <div className="bp-grid bp-grid--lit" />

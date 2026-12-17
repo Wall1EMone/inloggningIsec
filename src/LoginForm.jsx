@@ -1,9 +1,16 @@
+import { useState } from 'react'
 import MsLogo from './MsLogo.jsx'
+import PnrField from './PnrField.jsx'
  
 // Inloggningen i "ritningsstil": formuläret ser ut som en del av en ritning.
 // Rutnät i bakgrunden, hörnmarkeringar, numrerade steg och en knapp som ser ut
-// som ett modulblock. I det här steget är allt utseende, ingen logik än.
+// som ett modulblock.
 export default function LoginForm() {
+  // Personnumret, bara siffrorna (t.ex. '198112189876')
+  const [digits, setDigits] = useState('')
+  // Om siffrorna ska synas i klartext i stället för stjärnor
+  const [visible, setVisible] = useState(false)
+ 
   // Stoppar webbläsaren från att ladda om sidan när formuläret skickas.
   // Den riktiga inloggningen kopplas in i ett senare steg.
   function handleSubmit(event) {
@@ -36,16 +43,13 @@ export default function LoginForm() {
         <svg className="bpf-outline" aria-hidden="true">
           <rect rx="12" pathLength="100" />
         </svg>
-        {/* Ett vanligt textfält tills vidare. Stjärnmallen och räknaren kommer i nästa steg. */}
-        <div className="field">
-          <input
-            id="pnr"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="ÅÅÅÅMMDD-NNNN"
-          />
-        </div>
+        {/* Personnummerfältet. Värdet bor här i LoginForm, fältet visar det. */}
+        <PnrField
+          digits={digits}
+          onDigits={setDigits}
+          visible={visible}
+          onToggleVisible={() => setVisible(!visible)}
+        />
       </div>
       <p className="help">10 eller 12 siffror.</p>
  
@@ -61,7 +65,7 @@ export default function LoginForm() {
  
       {/* Microsoft-inloggning för anställda. type="button" så den inte skickar formuläret. */}
       <button type="button" className="link-btn">
-        <MsLogo /> Microsoft-inloggning
+        <MsLogo /> Anställd? Microsoft-inloggning
       </button>
     </form>
   )

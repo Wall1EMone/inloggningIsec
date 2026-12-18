@@ -8,8 +8,8 @@ import Explosion from './Explosion.jsx'
  
 // Tidslinjen efter inloggning (millisekunder efter att fasen blev 'done'):
 // först klickar blocken på plats, sedan laddas de upp och lyser, sedan smäller det.
-const CHARGE_AT = 1700
-const BOOM_AT = 2900
+const CHARGE_AT = 850
+const BOOM_AT = 1650
  
 // Väljer starttema när sidan laddas.
 // ?theme=dark eller ?theme=light i adressen vinner (praktiskt när man testar),
